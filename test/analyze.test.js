@@ -30,6 +30,18 @@ test('빠른 방식으로 센 변경 수가 전수 비교와 같다(필름)', ()
     assert.strictEqual(m, d.moves);
   }
 });
+test('금지된 설계를 뺀 조합 수를 손계산과 비교', () => {
+  const n = id => A.build(A.groups.find(g => g.id === id), true).D;
+  // 필름: 몸체와 부속에서 PVC를 하나씩 빼면 7×6이 6×5가 된다.
+  assert.strictEqual(n('film').length, 30);
+  assert.strictEqual(n('pet_other').length, B.pet_other.D.length);
+  for (const d of n('pet_drink')) assert.ok(d.a.color === 'clear' && d.a.glue !== 'fixed');
+  // 음료 페트병: 몸체 4(단일재질×무게 2 + PET-G + 복합) × 라벨 22(단순 6 + 2종×접착 4×뜯기 2) × 마개 8
+  assert.strictEqual(n('pet_drink').length, 4 * 22 * 8);
+  // 뺀 것은 모두 어려움 등급이어서 나머지 등급의 수는 그대로다.
+  for (const g of A.groups) for (const k of [1, 2, 3]) assert.strictEqual(n(g.id).filter(d => d.g === k).length, B[g.id].D.filter(d => d.g === k).length);
+});
 test('저장된 결과가 다시 계산한 값과 같다', () => {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(A.run())), require('../results/summary.json'));
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(A.run(1000, true))), require('../results/summary-allowed.json'));
 });
